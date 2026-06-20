@@ -1,0 +1,7 @@
+^data-raw$
+^demo_figures\.pdf$
+^chk_.*\.png$
+^.*\.tsv$
+^\.Rbuildignore$
+^LICENSE\.md$
+^README\.Rmd$

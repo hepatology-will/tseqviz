@@ -1,0 +1,14 @@
+# R / RStudio
+.Rproj.user/
+.Rhistory
+.RData
+.Ruserdata
+*.Rproj
+
+# build artifacts
+*.tar.gz
+*.Rcheck/
+inst/doc/
+
+# local GWAS download cache
+data-raw/*.tsv

@@ -1,0 +1,96 @@
+---
+title: "Visualizing bulk RNA-seq time-series data with tseqviz"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Visualizing bulk RNA-seq time-series data with tseqviz}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>",
+                      fig.width = 7, fig.height = 5, dpi = 96)
+```
+
+```{r setup}
+library(tseqviz)
+data(example_ts)
+example_ts
+```
+
+`example_ts` is a **simulated** time course (generated with `simulate_ts()`):
+three conditions (`ctrl`, `drugA`, `drugB`) sampled at 1, 3 and 5 days with
+three replicates each. Everything below works on any `ts_data` object you build
+with `ts_data()` -- any number of conditions, time points and replicates.
+
+```{r simulate}
+# simulate a different design to confirm the package is design-agnostic
+sim2 <- simulate_ts(groups = c("WT", "KO", "A", "B"),
+                    times = c(0, 6, 12, 24, 48), time_unit = "h",
+                    n_rep = 2, n_clusters = 6, seed = 2)
+sim2
+```
+
+## Gene trajectories
+
+```{r trajectory}
+genes <- head(example_ts$annotation$symbol[nzchar(example_ts$annotation$symbol)], 4)
+plot_gene_trajectory(example_ts, genes, summary = "mean_se")
+```
+
+## Cluster trends
+
+Standardized (z-scored) mean expression per cluster, one panel per cluster:
+
+```{r clusters, fig.height = 6}
+plot_cluster_trends(example_ts)
+```
+
+## Heatmap
+
+```{r heatmap, fig.height = 6}
+plot_expr_heatmap(example_ts, genes = names(example_ts$clusters)[1:40],
+                  annotate_cluster = TRUE)
+```
+
+## Overview: PCA, volcano, set overlap
+
+```{r pca}
+plot_pca(example_ts)
+```
+
+```{r overlap}
+sets <- split(names(example_ts$clusters), example_ts$clusters)[1:3]
+plot_set_overlap(sets)
+```
+
+## GWAS integration
+
+Download associations for a trait (here we use the bundled copy so the vignette
+builds offline; live use is `fetch_gwas_catalog("bone mineral density")`):
+
+```{r gwas-data}
+data(gwas_bmd)
+head(gwas_bmd)
+```
+
+Highlight the trajectories of GWAS-hit genes that are measured in the
+experiment:
+
+```{r gwas-traj, fig.height = 5}
+plot_gwas_trajectory(example_ts, gwas_bmd, top_n = 6)
+```
+
+A Manhattan plot linked to the strongest measured hit's expression:
+
+```{r gwas-manhattan, fig.height = 6}
+plot_manhattan_expr(gwas_bmd, example_ts)
+```
+
+Which temporal clusters are enriched for GWAS genes?
+
+```{r gwas-enrich}
+enr <- gwas_cluster_enrichment(example_ts, gwas_bmd)
+enr[, c("cluster", "cluster_size", "overlap", "fold", "pvalue", "padj")]
+plot_gwas_enrichment(enr)
+```
