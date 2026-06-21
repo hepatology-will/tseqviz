@@ -21,7 +21,7 @@
 #' @examples
 #' \donttest{
 #' data(example_ts)
-#' plot_gene_trajectory(example_ts, c("RUNX2", "SMAD7", "SP7"))
+#' plot_gene_trajectory(example_ts, head(example_ts$annotation$symbol, 3))
 #' }
 plot_gene_trajectory <- function(obj, genes,
                                 summary = c("mean_se", "mean_ci", "none"),
